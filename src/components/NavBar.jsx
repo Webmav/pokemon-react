@@ -6,10 +6,10 @@ export default function NavBar() {
     }
 
     return(
-        <nav className="flex bg-blue-400 gap-[15px] justify-between px-[25px] md:px-[75px] py-[25px]">
-            <h1 className="bold text-[20px]">Logo</h1>
+        <nav className="flex bg-[rgb(25,40,73)] gap-[15px] justify-between px-[25px] md:px-[60px] py-[16.5px]">
+            <h1 className="text-yellow-300 font-medium text-[22px]">Pokemon Finder</h1>
 
-            <ul id='menu-list' className="flex list-style-none mt-[2.5px] max-md:hidden">
+            <ul id='menu-list' className="flex gap-[5px] list-style-none mt-[2.5px] max-md:hidden text-white">
                 <NavLink to='/'>
                     <li>Home</li>
                 </NavLink>
@@ -21,7 +21,7 @@ export default function NavBar() {
                 </NavLink>
             </ul>
 
-            <button className='border rounded px-3 py-1 hover:bg-blue-70 max-md:hidden hover:bg-blue-600'>Button</button>
+            {/* <button className='border rounded px-3 py-1 hover:bg-blue-70 max-md:hidden hover:bg-blue-600'>Button</button> */}
         </nav>
     )
 }
