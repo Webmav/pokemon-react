@@ -6,6 +6,15 @@ export default function PokemonFetch() {
     const [pokemonType, setPokemonType] = useState("");
     const [pokemonAttacks, setPokemonAttacks] = useState("");
 
+    const [imageMain, setImageMain] = useState(null)
+    const [imageOne, setImageOne] = useState(null)
+    const [imageTwo, setImageTwo] = useState(null)
+    const [imageThree, setImageThree] = useState(null)
+
+    const [imageOneClass, setImageOneClass] = useState("border-3 border-[rgb(25,40,73)]")
+    const [imageTwoClass, setImageTwoClass] = useState("")
+    const [imageThreeClass, setImageThreeClass] = useState("")
+
 //To perform function on clicking enter
     function EnterClicked(event) {
         if(event.key == "Enter") {
@@ -20,41 +29,41 @@ export default function PokemonFetch() {
 
 //Function to fetch data
     async function fetchData()  {
-        const div = document.getElementById("div");
         const inputName = document.getElementById('inputName').value;
-        const frontDefault = document.getElementById('frontDefault');
-        const outputPokemonName = document.getElementById('pokemonName');
-        const outputPokemonType = document.getElementById('pokemonType');
-        const outputPokemonAttacks = document.getElementById('pokemonAttacks');
-        const frontShiny = document.getElementById('frontShiny');
-        const backDefault = document.getElementById('backDefault');
-        const backShiny = document.getElementById('backShiny');
-        
-        setInputName(inputName)
 
-        let url = `https://pokeapi.co/api/v2/pokemon/${inputName}`;
+        //This is to transform input text to format supported in api 
+            let input = inputName.split(" ")
+                .map((word) => word.toLowerCase())
+                .join("-")
+        
+        setInputName(input)
+
+        let url = `https://pokeapi.co/api/v2/pokemon/${input}`;
 
         {(inputName == "") ? url = `https://pokeapi.co/api/v2/pokemon/rayquaza-mega` : url }
 
         const response = await fetch(url)
         .then(response => response.json())
         .then((data) => {
-            frontDefault.src = data.sprites.front_default;
-            frontShiny.src = data.sprites.front_shiny;
-            backDefault.src = data.sprites.back_default;
-            backShiny.src = data.sprites.back_shiny;
+            setImageMain(data.sprites.front_default)
+            setImageOne(data.sprites.front_default)
+            setImageTwo(data.sprites.back_default)
+            setImageThree(data.sprites.front_shiny)
 
-            { (frontShiny.src == "http://localhost:5173/null") ? frontShiny.style.display = "none" : frontShiny.style.display = "block";}
-            { (backDefault.src == "http://localhost:5173/null") ? backDefault.style.display = "none" : backDefault.style.display = "block";}
-            { (backShiny.src == "http://localhost:5173/null") ? backShiny.style.display = "none" : backShiny.style.display = "block";}
+            //This four line below is what's in the pokemon name and others but in one line, thats all.
+                // let name = data.name;
+                // name = name.split("-")
+                //     .map((word) => word.charAt(0).toUpperCase() + word.slice(1)) 
+                //     .join(" ")
 
-            setPokemonName(data.name)
-            setPokemonType(data.types[0].type.name)
-            setPokemonAttacks(data.moves[0].move.name)
-                      
-            outputPokemonName.textContent = "Name : " + data.name;
-            outputPokemonType.textContent = "Type : " + data.types[0].type.name;
-            outputPokemonAttacks.textContent = "Attacks : " + data.moves[0].move.name;
+            setPokemonName(data.name.split("-").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" "))
+            setPokemonAttacks(data.moves[0].move.name.split("-").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" "))
+
+            //This is below line.
+                // let type = data.types[0].type.name
+                // type = type.charAt(0).toUpperCase() + type.slice(1)
+
+            setPokemonType(data.types[0].type.name.charAt(0).toUpperCase() + data.types[0].type.name.slice(1))
         })
         .catch((error) => { console.error (error); })
     }
@@ -62,7 +71,7 @@ export default function PokemonFetch() {
 //Function for downloading images
     async function downloadImg() {
         try { 
-            const imgUrl = document.getElementById("frontDefault").src;
+            const imgUrl = imageMain;
 
             const res = await fetch(imgUrl);
             const blob = await res.blob();
@@ -70,23 +79,21 @@ export default function PokemonFetch() {
 
             const link = document.createElement("a");
             link.href = blobUrl;
-            link.download = `${pokemonName}.png`
+            link.download = `${pokemonName}.svg`
             link.click();
 
             URL.revokeObjectURL(blob)
         } catch(error) {
             console.error("Could not download image : ", error)
 
-            try { 
-                const shinyImgUrl = document.getElementById("frontShiny").src;
-                
-                const res = await fetch(shinyImgUrl);
+            try {                 
+                const res = await fetch(imageThree);
                 const blob = await res.blob();
                 const blobUrl = URL.createObjectURL(blob);
     
                 const link = document.createElement("a")
                 link.href = blobUrl;
-                link.download = `${pokemonName}-shiny.png`
+                link.download = `${pokemonName}-shiny.svg`
                 link.click();
     
                 URL.revokeObjectURL(blob)
@@ -95,75 +102,90 @@ export default function PokemonFetch() {
                 return
             }
         }
-
     }
 
     return(
-        <div className='my-[50px]'>
-            <div id="div" className='flex justify-center items-center'>
+        <div className='my-[12px] md:my-[30px]'>
+            <div id="div" className='flex max-md:flex-col md:gap-[10px] justify-center items-center'>
                 <input 
                     type="text" 
-                    placeholder="Pokemon's Name : " 
+                    placeholder="Try 'Raichu mega x' "  
                     id="inputName" 
-                    className='min-h-[5px] md:min-h-[10px] min-w-[75px] md:min-w-[100px] mr-[10px] mr-[25px] my-[10px] px-3 py-1 border border-black rounded text-center' 
+                    className='min-h-[45px] md:min-h-[50px] w-full md:w-[412.5px] my-[10px] px-4 py-1 border-2 border-[rgb(25,40,73)] rounded-[10px] bg-white font-medium' 
                     onKeyDown={EnterClicked}
                 />
-                <button onClick={fetchData} className='border border-black rounded px-2 py-1 hover:bg-blue-600' >Search</button>  
+                <button onClick={fetchData} className='bg-[rgb(25,40,73)] font-medium text-white rounded-[10px] w-full md:w-[100px] h-[50px] px-2 py-1 hover:bg-[rgb(18,30,55)] active:bg-[rgb(18,30,55)]' >Search</button>  
             </div>
             
-            <div className="flex max-md:flex-col gap-[50px] md:gap-[100px] max-md:justify-center justify-self-center mt-[50px] items-center">
-                <div className='w-[200px] h-[200px]'>
+            <div className="flex max-md:flex-col gap-[22.5px] md:gap-[50px] md:gap-[30px] justify-self-center mt-[25px] md:mt-[17.5px] mb-[10px] md:mb-[51px] items-center bg-white w-[360px] md:w-[880px] h-[750px] md:h-[455px] rounded-[25px] md:px-[27.5px] max-md:py-[15px] ">
+                <div className='w-[325px] md:w-[400px] h-[325px] md:h-[400px] bg-radial from-white to-blue-200 rounded-[17.5px]'>
                     <img
-                        src="/"
+                        src={imageMain}
                         alt=''
-                        id='frontDefault'
                         className='w-[100%] h-[100%] p-[10px]'
                     />
                 </div>
                 
-                <div className='h-[200px] md:h-[250px] md:w-[500px] grid content-between'>
-                    <div className='border border-gray-400 min-h-[50px] w-full px-[10px] flex items-center rounded'>
-                        <p id='pokemonName'> </p>
+                <div className='max-md:w-full max-md:px-[17px] min-h-[375px] md:min-h-[400px] grid'>
+                    <div>
+                        <p id='pokemonName' className='text-[32px] md:text-[38px] text-[rgb(25,40,73)] font-bold'> {pokemonName} </p>
+                        
+                        <p id='pokemonType' className='bg-green-700 text-white w-[85px] text-center rounded-[17.5px] px-4 py-1 mt-2 ' > {pokemonType} </p>
                     </div>
-                    <div className='border border-gray-400 min-h-[50px] w-full px-[10px] flex items-center rounded'>
-                        <p id='pokemonType' > </p>
+
+                    <div className='mt-[15px]'>
+                        <h1 className='text-[14px] font-bold'>Attack</h1>
+                        <p id='pokemonAttacks' className='mt-[6px] bg-blue-200 text-[rgb(25,40,73)] w-[150px] font-normal text-center rounded-[17.5px] px-3 py-0.5'> {pokemonAttacks} </p>
                     </div>
-                    <div className='border border-gray-400 min-h-[50px] w-full px-[10px] flex items-center rounded'>
-                        <p id='pokemonAttacks' ></p>
+
+                    <div className="flex flex-col max-md:items-start mt-[10px]">
+                        <h1 className='text-[14px] font-bold'>Other Looks</h1>
+                        
+                        <div className="flex min-h-[100px] min-w-[100px] justify-self-center max-md:justify-center gap-[15px] mt-[10px]">
+                            <img
+                                src={imageOne}
+                                alt=""
+                                className={`h-[75px] md:h-[100px] w-[75-px] md:w-[100px] p-[5px] bg-radial from-white to-blue-200 rounded-[17.5px] ${imageOneClass}`}
+                                onClick={() => {
+                                    setImageMain(imageOne)
+                                    setImageOneClass("border-3 border-[rgb(25,40,73)]")
+                                    setImageTwoClass("")
+                                    setImageThreeClass("")
+                                }}
+                            />
+                        
+                            <img
+                                src={imageTwo}
+                                alt=""
+                                className={`h-[75px] md:h-[100px] w-[75-px] md:w-[100px] p-[5px] bg-radial from-white to-blue-200 rounded-[17.5px] ${imageTwoClass}`}
+                                onClick={() => {
+                                    setImageMain(imageTwo)
+                                    setImageOneClass("")
+                                    setImageTwoClass("border-3 border-[rgb(25,40,73)]")
+                                    setImageThreeClass("")
+                                }}
+                            />
+                            <img
+                                src={imageThree}
+                                alt=""
+                                className={`h-[75px] md:h-[100px] w-[75-px] md:w-[100px] p-[5px] bg-radial from-white to-blue-200 rounded-[17.5px] ${imageThreeClass}`}
+                                onClick={() => {
+                                    setImageMain(imageThree)
+                                    setImageOneClass("")
+                                    setImageTwoClass("")
+                                    setImageThreeClass("border-3 border-[rgb(25,40,73)]")
+                                }}
+                            />
+                        </div>
+
+                        <button
+                            className="bg-[rgb(25,40,73)] max-md:w-full md:mt-[15px] text-white font-bold rounded-[12px] px-6 py-3 md:py-2 hover:bg-[rgb(18,30,55)] active:bg-[rgb(18,30,55)]"
+                            onClick={downloadImg}
+                            >
+                            Download image
+                        </button>
                     </div>
                 </div>
-            </div>
-
-            <div className="flex max-md:flex-wrap min-h-[100px] min-w-[100px] justify-self-center max-md:justify-center gap-[50px] mt-[50px] ">
-                <img 
-                    id='backDefault' 
-                    src="/" 
-                    alt="" 
-                    className='h-[100px] w-[100px] p-[5px]'
-                />
-                
-                <img 
-                    id='frontShiny' 
-                    src="/" 
-                    alt="" 
-                    className='h-[100px] w-[100px] p-[5px]'
-                />
-
-                <img 
-                    id='backShiny' 
-                    src="/" 
-                    alt="" 
-                    className='h-[100px] w-[100px] p-[5px]'
-                />
-            </div>
-
-            <div className='flex justify-center mt-[30px]'>
-                <button
-                    className="border border-gray-400 rounded px-3 py-1 hover:bg-blue-700"
-                    onClick={downloadImg}
-                >
-                    Download image
-                </button>
             </div>
         </div>
     )

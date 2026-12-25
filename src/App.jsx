@@ -14,8 +14,8 @@ export default function App() {
   const router = createBrowserRouter(
     createRoutesFromElements(
       <Route path='/' element={<MainLayout />}>
-        {/* <Route path='/' element={<HomePage />} />
-        <Route path='/*' element={<NotFoundPage />} /> */}
+        <Route path='/' element={<HomePage />} />
+        <Route path='/*' element={<NotFoundPage />} />
       </Route>
     )
   )
