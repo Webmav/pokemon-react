@@ -117,7 +117,7 @@ export default function PokemonFetch() {
                 <button onClick={fetchData} className='bg-[rgb(25,40,73)] font-medium text-white rounded-[10px] w-full md:w-[100px] h-[50px] px-2 py-1 hover:bg-[rgb(18,30,55)] active:bg-[rgb(18,30,55)]' >Search</button>  
             </div>
             
-            <div className="flex max-md:flex-col gap-[22.5px] md:gap-[50px] md:gap-[30px] justify-self-center mt-[25px] md:mt-[17.5px] mb-[10px] md:mb-[51px] items-center bg-white w-[360px] md:w-[880px] h-[750px] md:h-[455px] rounded-[25px] md:px-[27.5px] max-md:py-[15px] ">
+            <div className="flex max-md:flex-col gap-[22.5px] md:gap-[50px] md:gap-[30px] justify-self-center mt-[25px] md:mt-[17.5px] mb-[10px] md:mb-[51px] items-center bg-white w-[360px] md:w-[880px] h-[750px] md:h-[455px] rounded-[25px] md:px-[27.5px] max-md:py-[15px] shadow-[0rem_0rem_0.5rem_0rem_gray]">
                 <div className='w-[325px] md:w-[400px] h-[325px] md:h-[400px] bg-radial from-white to-blue-200 rounded-[17.5px]'>
                     <img
                         src={imageMain}
